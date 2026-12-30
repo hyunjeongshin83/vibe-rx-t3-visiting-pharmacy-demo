@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>T3 방문약료 도우미 (연구용 초안)</title>
+<style>
+:root{--bg:#0b0b0e;--sf:#15151b;--so:#1d1d26;--ln:#2c2c38;--ink:#eef0f5;--mu:#a9aebb;--bur:#8a1c3c;--blue:#3370e8;--bl:#8fb3ff;--ok:#7fd1a8;--warn:#ffb86b;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;padding-bottom:84px}
+a{color:var(--bl)}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.draft{background:var(--bur);color:#fff;text-align:center;font-size:13px;padding:6px 12px;font-weight:700}
+header{position:sticky;top:0;z-index:5;background:rgba(11,11,14,.96);border-bottom:1px solid var(--ln)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap;justify-content:space-between}
+.brand b{display:block;font-size:16px}.brand span{font-size:12px;color:var(--mu)}
+.who{font-size:13px;color:var(--mu);display:flex;gap:8px;align-items:center}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;border:1px solid transparent}
+nav.tabs a[aria-current="page"]{border-color:var(--blue);color:var(--bl)}
+nav.bottom{display:none}
+.kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--bl)}
+h1{font-size:26px;line-height:1.35;margin:6px 0 10px}
+h2{font-size:21px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 6px}
+.lead{color:var(--mu)}
+.screen{padding:22px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;border:0;background:var(--bur);color:#fff;border-radius:var(--r);font-weight:700;cursor:pointer;padding:0 16px;display:inline-flex;align-items:center;text-decoration:none}
+.btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--ln);color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;font-weight:600}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mu)}
+input,select,textarea{min-height:44px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;font-size:16px;width:100%}
+textarea{padding:10px;min-height:80px}
+.form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end}
+.note{font-size:13px;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.tag.v{color:var(--ok);border-color:#2f5d47}.tag.p{color:var(--warn);border-color:#6b4b26}.tag.u{color:var(--mu)}
+.tag.both{color:var(--ok);border-color:#2f5d47}.tag.rx{color:var(--bl);border-color:var(--blue)}.tag.home{color:var(--warn);border-color:#6b4b26}.tag.bad{color:#fff;background:var(--bur);border-color:var(--bur)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:12px}
+.scroll{overflow-x:auto}
+.stat b{display:block;font-size:24px;color:var(--bl)}
+.stat span{font-size:13px;color:var(--mu)}
+.login{max-width:440px;margin:0 auto;background:var(--sf);border:1px solid var(--ln);border-top:4px solid var(--bur);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px}
+.hidden{display:none!important}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sum span{background:var(--so);border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:13px}
+footer{border-top:1px solid var(--ln);margin-top:24px;padding:18px 0;color:var(--mu);font-size:13px}
+.letter{background:#fff;color:#111;border-radius:8px;padding:18px;font-size:15px}
+.letter h3{color:#111}.letter td,.letter th{border-color:#ddd;color:#111}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.chk input{width:24px;min-height:24px;flex:0 0 24px;margin-top:2px}
+.big{background:#fff;color:#111;border-radius:8px;padding:16px}
+.big table td,.big table th{border-color:#ccc;color:#111;overflow-wrap:anywhere;word-break:break-word}
+.big{overflow:hidden}.big h3{font-size:1.1em}
+.big .slot{font-weight:800;white-space:nowrap}
+.big.s1{font-size:18px}.big.s2{font-size:24px}.big.s3{font-size:30px}
+.big.s1 td,.big.s1 th{font-size:18px}.big.s2 td,.big.s2 th{font-size:24px}.big.s3 td,.big.s3 th{font-size:30px}
+.wallet{width:85.6mm;min-height:54mm;border:2px solid #111;border-radius:8px;background:#fff;color:#111;padding:8px 10px;font-size:13px;margin-top:12px}
+.wallet b{font-size:14px}
+.tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.tbtns button{min-height:64px;font-size:16px}
+.tbtns button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+@media(max-width:700px){
+  nav.tabs{display:none}
+  nav.bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#101016;border-top:1px solid var(--ln);justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+  nav.bottom a{flex:1;text-align:center;color:var(--mu);text-decoration:none;font-size:12px;padding:8px 2px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+  nav.bottom a[aria-current="page"]{color:var(--bl);font-weight:700}
+  html{scroll-padding-bottom:90px}
+  nav.bottom{justify-content:flex-start;overflow-x:auto}
+  nav.bottom a{flex:0 0 auto;min-width:62px}
+  h1{font-size:22px}
+  .login{padding:18px}
+}
+@media print{header,nav,.draft,.noprint,footer{display:none!important}body{background:#fff;padding:0}.screen{padding:0}.big,.letter{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="draft">연구용 초안 · 가상 데이터만 써요 · 실제 환자 정보는 넣지 마세요</div>
+<header><div class="wrap">
+  <div class="brand"><b>T3 방문약료 도우미</b><span>지역사회 방문약료 · 다제약물관리</span></div>
+  <nav class="tabs" aria-label="메뉴" id="topnav"></nav>
+  <div class="who" id="who"></div>
+</div></header>
+<nav class="bottom" aria-label="메뉴" id="botnav"></nav>
+
+<main class="wrap">
+<div id="stepper" class="card noprint hidden" style="margin-top:12px">
+  <div class="row" id="st-steps"></div>
+  <div class="form" style="margin-top:8px">
+    <label class="f">사례 번호<input id="c-no" maxlength="20" placeholder="예시1"></label>
+    <label class="f">방법<select id="c-method"><option>도구</option><option>종이</option></select></label>
+    <label class="f">순서<select id="c-order"><option>1</option><option>2</option></select></label>
+  </div>
+  <p class="note" style="margin:6px 0 0">사례 번호는 가상 사례 하나를 가리키고, 모든 CSV를 이 번호로 이어요. 종이와 도구를 비교할 때는 사람마다 순서를 바꿔요. 실제 약사나 어르신이 참여하면 지도교수님의 IRB 판단이 먼저예요.</p>
+</div>
+
+<section class="screen" id="s-login">
+  <form class="login" id="lg-form">
+    <span class="kick">T3 · 소속 로그인</span>
+    <h1 style="margin:0">소속 로그인</h1>
+    <span class="note" style="font-size:14px">소속을 고르면 그 소속에 맞는 메뉴만 보여요. 소속과 권한은 T3_권한기준.csv와 같아요.</span>
+    <label class="f">소속<select id="lg-role" required></select></label>
+    <label class="f">번호 (회원명단의 번호, 예: 예시2)<input id="lg-no" autocomplete="off" maxlength="20" placeholder="예시2"></label>
+    <button class="btn" type="submit" style="justify-content:center">로그인</button>
+    <details><summary class="note">회원명단 CSV로 확인하며 들어가기</summary>
+      <p class="note">T3_회원명단.csv를 고르면 번호와 소속이 명단에 있고 관리자 승인이 '예'인지 이 화면 안에서만 확인해요. 파일은 어디에도 보내거나 저장하지 않아요.</p>
+      <input type="file" id="lg-roster" accept=".csv,text/csv">
+    </details>
+    <p class="note" id="lg-msg" role="status"></p>
+    <span class="note">데모 화면이에요. 명단을 고르지 않으면 입력값을 확인하지 않고 들어가요. 새로고침하면 로그아웃돼요.</span>
+  </form>
+  <p class="note" style="text-align:center;margin-top:14px"><a href="#about" id="guest">로그인 없이 소개와 근거만 보기</a></p>
+</section>
+
+<section class="screen hidden" id="s-about">
+  <span class="kick">TRACK 3 · VISITING PHARMACY</span>
+  <h1>방문약료의 빈틈은 판단보다<br>목록 맞추기, 기록, 의사 회신에 있어요.</h1>
+  <p class="lead">약사의 판단을 돕는 연구용 도구예요. 상호작용이나 용량은 판정하지 않아요. 약학 내용은 지도교수님이나 약사 확인이 필요해요.</p>
+  <div class="grid" style="margin-top:12px">
+    <div class="card"><h3>1. 목록 대조표</h3><p class="note">처방 목록과 집에 있는 약을 나란히 놓고 "둘 다 있음 / 처방에만 / 집에만"으로 나눠요. 정리 시간과 찾은 불일치 수를 재요.</p><a class="btn blue sm" href="#match">대조표 열기</a></div>
+    <div class="card"><h3>2. 의사 전달 한 장</h3><p class="note">대조 결과로 의사에게 보낼 한 장을 만들고 수용·보류·회신 없음을 표시해요.</p><a class="btn blue sm" href="#letter">한 장 만들기</a></div>
+    <div class="card"><h3>방문 전 점검표</h3><p class="note">동의서, 전날 일정 재확인, 준비물을 빠짐없이 챙겨요. 빠진 준비 수와 취소 여부를 기록해요.</p><a class="btn ghost sm" href="#prep">점검표 열기</a></div>
+    <div class="card"><h3>큰 글씨 복약 시간표</h3><p class="note">인쇄용 한 장과 지갑용 약 카드. 읽기 확인 문제로 읽은 그대로 맞는지 재요.</p><a class="btn ghost sm" href="#sched">시간표 만들기</a></div>
+    <div class="card"><h3>약국 업무 시간 재기</h3><p class="note">조제·재고·상담·방문 준비·기록에 드는 시간을 단추로 기록해요.</p><a class="btn ghost sm" href="#time">시간 재기</a></div>
+    <div class="card hidden" id="about-admin"><h3>명단·권한 (관리자)</h3><p class="note">회원명단과 권한기준 CSV를 이 화면 안에서만 봐요.</p><a class="btn ghost sm" href="#admin">명단·권한 열기</a></div>
+    <div class="card"><h3>3. 채팅 기록</h3><p class="note">약사-환자·의사·제약사 대화 기록을 T3_채팅기록 CSV 모양으로 보고 내보내요.</p><a class="btn ghost sm" href="#log">기록 보기</a></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>쓰는 순서</h3>
+    <ol class="note" style="margin:0;padding-left:20px">
+      <li><b>방문</b> 탭 위쪽에 사례 번호를 적고, 1~4단계를 "다음"으로 넘어가요.</li>
+      <li><b>방문 준비:</b> 동의서·일정 재확인·준비물을 체크해요.</li>
+      <li><b>목록 대조:</b> "가상 예시 넣기"나 CSV로 약을 넣고, "대조 시작"·"대조 끝"으로 시간을 재요.</li>
+      <li><b>큰 글씨 시간표:</b> 대조한 약으로 인쇄용 시간표와 지갑 카드를 만들어요.</li>
+      <li><b>의사 전달:</b> 의견을 다듬고 약사가 확인한 뒤 인쇄하거나 CSV로 내려받아요.</li>
+      <li><b>업무 시간:</b> 약국 일이나 방문 다섯 단계에 드는 시간을 단추로 재요. CSV의 시간은 모두 초 단위예요.</li>
+      <li>CSV는 휴대폰 공유 창에서 마이박스나 드라이브의 dev-desk/T3_방문약료 폴더에 올려요.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-match">
+  <span class="kick">STEP 1 · 목록 대조표</span>
+  <h2>처방 목록과 집에 있는 약 맞춰 보기</h2>
+  <p class="note">약 이름이 같으면 "둘 다 있음", 이름은 달라도 성분이 같으면 "성분만 같음"으로 나눠요. 판정이 아니라 약사가 확인할 목록이에요.</p>
+  <div class="row noprint" style="margin:10px 0">
+    <button class="btn ghost sm" type="button" id="m-demo">가상 예시 넣기</button>
+    <button class="btn blue sm" type="button" id="m-start">대조 시작</button>
+    <button class="btn sm" type="button" id="m-stop" disabled>대조 끝</button>
+    <button class="btn ghost sm" type="button" id="m-csv-out">CSV 내려받기</button>
+    <label class="btn ghost sm">CSV 불러오기<input type="file" id="m-csv-in" accept=".csv,text/csv" class="hidden"></label>
+    <button class="btn ghost sm" type="button" id="m-clear">모두 지우기</button>
+  </div>
+  <p class="note" id="m-msg" role="status"></p>
+  <div class="card noprint">
+    <h3>약 넣기</h3>
+    <form class="form" id="m-form">
+      <label class="f">목록<select id="m-list"><option value="처방">처방 목록</option><option value="집">집에 있는 약</option></select></label>
+      <label class="f">약 이름<input id="m-name" required maxlength="60"></label>
+      <label class="f">성분<input id="m-ing" maxlength="60"></label>
+      <label class="f">처방처·구입처<input id="m-src" maxlength="40"></label>
+      <label class="f">종류<select id="m-kind"><option>처방약</option><option>일반약</option><option>건강기능식품</option></select></label>
+      <label class="f">복용 시간<input id="m-time" maxlength="40" placeholder="아침;저녁"></label>
+      <label class="f">사용기한<input id="m-exp" type="date"></label>
+      <label class="f">남은 개수<input id="m-left" type="number" min="0" inputmode="numeric"></label>
+      <button class="btn" type="submit" style="justify-content:center">넣기</button>
+    </form>
+  </div>
+  <div class="sum" id="m-sum"></div>
+  <div class="card scroll"><table id="m-table"><thead><tr><th>결과</th><th>약 이름</th><th>성분</th><th>처방처·구입처</th><th>종류</th><th>사용기한</th><th>남은 개수</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="note">"같은 성분 여러 개"는 같은 글자의 성분이 두 번 이상 있다는 표시일 뿐이에요. 중복 처방인지는 약사가 판단해요.</p>
+  <a class="btn blue" href="#letter" style="margin-top:8px">이 결과로 의사 전달 한 장 만들기</a>
+</section>
+
+<section class="screen hidden" id="s-letter">
+  <span class="kick">STEP 2 · 의사 전달 한 장</span>
+  <h2>의사에게 보낼 한 장</h2>
+  <p class="note noprint">대조표에서 "둘 다 있음"이 아닌 줄, 기한 지난 약, 같은 성분이 겹치는 약이 자동으로 들어와요. 약사가 고쳐 쓰고, 답을 받으면 상태를 바꿔요.</p>
+  <div class="card noprint">
+    <div class="form">
+      <label class="f">받는 의료기관(가상)<input id="l-to" maxlength="40" placeholder="가상 내과의원"></label>
+      <label class="f">방문일<input id="l-date" type="date"></label>
+      <label class="f">답 상태<select id="l-state"><option>보내기 전</option><option>보냄</option><option>수용</option><option>보류</option><option>회신 없음</option></select></label>
+    </div>
+    <label class="f" style="margin-top:8px">약사가 확인한 점<textarea id="l-seen" maxlength="800"></textarea></label>
+    <label class="f" style="margin-top:8px">여쭙는 점<textarea id="l-ask" maxlength="800"></textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="l-ok" style="width:22px;min-height:22px"> 약사가 위 내용을 확인했어요</label>
+    <p class="note" id="l-ok-note"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" type="button" id="l-rec">의사 전달 기록 CSV</button>
+      <button class="btn ghost sm" type="button" id="l-fill">대조 결과 다시 가져오기</button>
+      <button class="btn blue sm" type="button" id="l-print">인쇄·PDF</button>
+      <button class="btn ghost sm" type="button" id="l-csv">채팅기록 CSV 한 줄로 내려받기</button>
+      <a class="btn ghost sm" href="../prototype/chat.html">의사 대화방 열기</a>
+    </div>
+    <p class="note" id="l-miss" role="status"></p>
+  </div>
+  <div class="letter" id="l-view" style="margin-top:12px"></div>
+</section>
+
+
+<section class="screen hidden" id="s-prep">
+  <span class="kick">방문 전 · 점검표</span>
+  <h2>방문 전에 챙길 것</h2>
+  <p class="note">현장에서 나온 불편(전날 취소, 빠진 동의서, 약국을 비울 시간)을 줄이려는 점검표예요. 대상자는 사례 번호로만 적어요. 이름·주소·전화번호·현관 비밀번호·진단명·동의서 사진은 넣지 않아요.</p>
+  <div class="card">
+    <div class="form">
+      <label class="f">방문 예정일<input id="p-date" type="date"></label>
+      <label class="f">처방 목록을 받은 날<input id="p-listdate" type="date"></label>
+      <label class="f">함께 갈 사람<select id="p-pair"><option>혼자</option><option>2인</option></select></label>
+      <label class="f">방문 결과<select id="p-result"><option>아직</option><option>방문함</option><option>전날 취소</option><option>당일 취소</option><option>연기</option></select></label>
+      <label class="f hidden" id="p-reason-w">취소·연기 이유<select id="p-reason"><option value="">고르세요</option><option>대상자 마음 바뀜</option><option>잊음</option><option>건강</option><option>약사 일정</option><option>기타</option></select></label>
+    </div>
+    <div id="p-list" style="margin-top:8px"></div>
+    <label class="f" style="margin-top:8px">메모 (이름·연락처·주소는 적지 않아요)<textarea id="p-memo" maxlength="400"></textarea></label>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" type="button" id="p-demo">가상 예시 채우기</button>
+      <button class="btn ghost sm" type="button" id="p-reset">처음부터</button>
+      <button class="btn ghost sm" type="button" id="p-csv">CSV 내려받기</button>
+      <a class="btn blue sm" href="#match">목록 대조로</a>
+    </div>
+    <p class="note" id="p-msg" role="status"></p>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-sched">
+  <span class="kick">안내 · 큰 글씨 복약 시간표</span>
+  <h2>큰 글씨 시간표와 지갑 카드</h2>
+  <p class="note noprint">목록 대조표의 처방 목록으로 만들어요. 집에만 있는 약은 약사가 하나씩 넣기를 누른 것만 들어가요. 복용 시간이 비면 추측하지 않고 "시간 확인"으로 둬요. 70세 이상은 복약 개선이 적었다는 연구가 있어 글씨를 키울 수 있게 했어요. 용량·복용법은 약사가 확인해요.</p>
+  <div class="card noprint">
+    <div class="form">
+      <label class="f">글씨 크기<select id="t-size"><option value="s1">크게</option><option value="s2" selected>더 크게</option><option value="s3">아주 크게</option></select></label>
+    </div>
+    <div id="t-extra" style="margin-top:10px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="t-ok" style="width:22px;min-height:22px"> 약사가 시간표와 카드를 확인했어요</label>
+    <p class="note" id="t-ok-note"></p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" type="button" id="t-demo">대조표에 가상 예시가 없으면 넣기</button>
+      <button class="btn blue sm" type="button" id="t-print">인쇄·PDF</button>
+      <button class="btn ghost sm" type="button" id="t-quiz">읽기 확인 시작</button>
+    </div>
+    <p class="note" id="t-msg" role="status"></p>
+  </div>
+  <div class="big s2" id="t-view" style="margin-top:12px"></div>
+  <div class="wallet" id="t-wallet"></div>
+  <div class="card noprint hidden" id="t-quizbox" style="margin-top:12px">
+    <h3>읽기 확인 (모의 사용자)</h3>
+    <p class="note">시간표만 보고 답해요. 정답 수, 걸린 초, 글씨 크기, 회차를 기록해요. 글씨 크기에 대한 근거는 아직 찾지 못해서 이렇게 재요.</p>
+    <div id="t-qs"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="t-check">채점</button><button class="btn ghost sm" type="button" id="t-qcsv">읽기 확인 CSV</button></div>
+    <p class="note" id="t-score" role="status"></p>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-time">
+  <span class="kick">약국 · 업무 시간 재기</span>
+  <h2>어디에서 시간이 드는지 재기</h2>
+  <p class="note">준비·대조·상담·기록에 각각 몇 분이 드는지는 국내 자료가 없어요. 단추를 누르면 그 업무가 시작되고, 다른 단추를 누르면 바뀌어요. 직원 평가에 쓰지 않아요. 이름·순위·위치는 남기지 않아요.</p>
+  <div class="form">
+    <label class="f">묶음<select id="w-group"><option>약국</option><option>방문</option></select></label>
+    <label class="f">하는 사람<select id="w-who"><option>약사</option><option>직원</option></select></label>
+    <label class="f">이번 업무 건수<input id="w-n" type="number" min="1" value="1" inputmode="numeric"></label>
+  </div>
+  <div class="tbtns" id="w-btns" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn blue sm" type="button" id="w-int">끼어듦 +1</button>
+    <button class="btn sm" type="button" id="w-stop">멈추기</button>
+    <button class="btn ghost sm" type="button" id="w-demo">가상 예시 기록</button>
+    <button class="btn ghost sm" type="button" id="w-csv">CSV 내려받기</button>
+    <button class="btn ghost sm" type="button" id="w-clear">모두 지우기</button>
+  </div>
+  <p class="note" id="w-msg" role="status"></p>
+  <div class="sum" id="w-sum"></div>
+  <div class="card scroll"><table id="w-table"><thead><tr><th>묶음·업무</th><th>사람</th><th>시작</th><th>분</th><th>건수</th><th>끼어듦</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="screen hidden" id="s-log">
+  <span class="kick">채팅 기록 · T3_채팅기록 양식</span>
+  <h2>대화 기록 보기</h2>
+  <p class="note">내 소속이 들어갈 수 있는 채팅방 기록만 보여요(권한기준). CSV를 불러오면 이 화면 안에서만 보고, 저장하지 않아요.</p>
+  <div class="row" style="margin:10px 0">
+    <button class="btn ghost sm" type="button" id="g-demo">가상 예시 보기</button>
+    <label class="btn ghost sm">채팅기록 CSV 불러오기<input type="file" id="g-in" accept=".csv,text/csv" class="hidden"></label>
+    <button class="btn ghost sm" type="button" id="g-out">CSV 내려받기</button>
+  </div>
+  <p class="note" id="g-msg" role="status"></p>
+  <div class="card scroll"><table id="g-table"><thead><tr><th>시각</th><th>채팅방</th><th>보낸 사람</th><th>글</th><th>AI 초안</th><th>약사 확인</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="screen hidden" id="s-evidence">
+  <span class="kick">근거 · 조사일 2026-12-22~23</span>
+  <h2>리서치에서 본 것</h2>
+  <p class="note">근거 표시는 다른 트랙과 같아요. <span class="tag v">V 확인</span> 법령·원문·초록을 직접 읽음 · <span class="tag p">P 부분</span> 언론 기사로 읽음, 원자료 미확인 · <span class="tag u">U 미확인</span> 찾았지만 확인 못 함</p>
+  <div class="grid" style="margin-top:10px">
+    <div class="card stat"><b>143만 8,981명</b><span>다제약물 관리사업 대상(2025년)</span> <span class="tag p">P</span></div>
+    <div class="card stat"><b>11,613명 · 0.8%</b><span>2025년 실제 이용자, 대상의 0.8%</span> <span class="tag p">P</span></div>
+    <div class="card stat"><b>1,418명</b><span>자문약사(2026년 상반기)</span> <span class="tag p">P</span></div>
+    <div class="card stat"><b>2028~2029년</b><span>통합돌봄 로드맵의 복약지도·다제약물 점검 단계</span> <span class="tag p">P</span></div>
+  </div>
+  <div class="card scroll" style="margin-top:12px">
+    <h3>연구와 제도</h3>
+    <table><thead><tr><th>주제</th><th>핵심</th><th>근거</th></tr></thead><tbody>
+      <tr><td>효과</td><td>약사 가정방문 무작위시험 12편(3,410명)에서 입원·사망 차이 없음. 그래서 목표는 입원 감소가 아니라 정리 시간·불일치 수·회신율이에요.</td><td><a href="https://doi.org/10.1186/s12913-019-4728-3">Abbott 2020</a> <span class="tag v">V</span></td></tr>
+      <tr><td>국내 사업</td><td>평균 품목 13.8→12.5개, 쌓아 둔 약 37.7→23.6%(대조군 없는 전후비교). 청구 목록과 실제 먹는 약이 다를 수 있어요.</td><td><a href="https://www.kihasa.re.kr/hswr/assets/pdf/1191/journal-40-3-563.pdf">양소영 2020</a> <span class="tag v">V</span></td></tr>
+      <tr><td>목록 불일치</td><td>독일 고령 142명 중 94.4%, 핀란드 276명 중 83%에서 처방 기록과 집의 약이 달랐어요.</td><td><a href="https://doi.org/10.1016/j.sapharm.2017.04.003">Rose 2018</a> · <a href="https://doi.org/10.1002/pds.3909">Tiihonen 2016</a> <span class="tag v">V 초록</span></td></tr>
+      <tr><td>공유 목록</td><td>공유 약 목록을 쓴 뒤 불일치 389→122건(대조군 521→503건).</td><td><a href="https://doi.org/10.1186/s12913-021-07346-8">Josendal 2021</a> <span class="tag v">V 초록</span></td></tr>
+      <tr><td>의사 회신</td><td>표준 양식으로 의견을 보낸 18명 중 의사가 답한 것은 9명(50%).</td><td><a href="https://doi.org/10.2147/DHPS.S519424">Meyer-Massetti 2025</a> <span class="tag v">V 초록</span></td></tr>
+      <tr><td>AI 판정</td><td>기준 상호작용 204건에 챗봇이 439~1,813건을 표시. 그래서 이 앱은 판정을 하지 않아요.</td><td><a href="https://doi.org/10.1016/j.rcsop.2025.100655">Domián 2025</a> <span class="tag v">V 초록</span></td></tr>
+      <tr><td>호주 제도</td><td>의뢰한 의사에게 보고서를 보내기 전에는 청구할 수 없어요. 방문의 끝을 "보고서 도착"으로 잡아요.</td><td><a href="https://ppaonline.com.au/programs/medication-management-programs/home-medicines-review">운영기관 안내</a> <span class="tag v">V</span></td></tr>
+      <tr><td>법</td><td>약사가 통합지원 대상자의 집에서 하는 복약지도가 통합돌봄 서비스에 들어 있어요(지역 돌봄 통합지원법 제15조 제7호).</td><td>국가법령정보 <span class="tag v">V</span></td></tr>
+      <tr><td>현장</td><td>방문 시간 확보 어려움 54.6%, 상담지 작성 어려움 44.4%. 약을 꺼내 사진 찍고 공단 목록과 대조하는 데 오래 걸려요.</td><td>약업 언론 <span class="tag p">P</span></td></tr>
+    </tbody></table>
+    <p class="note">공단 숫자 가운데 기사끼리 서로 맞지 않는 값은 원자료를 확인하기 전까지 싣지 않았어요.</p>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-admin">
+  <span class="kick">관리자 · 명단과 권한</span>
+  <h2>회원명단과 권한기준</h2>
+  <p class="note">CSV를 고르면 이 화면 안에서만 보여요. 저장하거나 보내지 않아요. 원본은 마이박스·드라이브의 dev-desk/T3_방문약료 폴더에 둬요.</p>
+  <div class="row" style="margin:10px 0">
+    <label class="btn ghost sm">회원명단 CSV<input type="file" id="a-roster" accept=".csv,text/csv" class="hidden"></label>
+    <label class="btn ghost sm">권한기준 CSV<input type="file" id="a-perm" accept=".csv,text/csv" class="hidden"></label>
+  </div>
+  <div class="sum" id="a-sum"></div>
+  <div class="card scroll" id="a-view"></div>
+</section>
+
+</main>
+<footer><div class="wrap">약사의 판단을 돕는 연구용 도구예요. 진단·처방·용량 판단을 하지 않아요. 실제 환자 정보는 넣지 마세요. 입력한 내용은 이 화면에만 있고 새로고침하면 사라져요.</div></footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* 권한기준: T3_권한기준.csv와 같은 값 */
+var PERM=[
+ {role:'관리자(대표)',repo:'admin',rooms:'전체',ai:'예'},
+ {role:'학생(트랙장)',repo:'write',rooms:'약사-환자;약사-의사;약사-제약사',ai:'예'},
+ {role:'학생(팀원)',repo:'write',rooms:'약사-환자;약사-의사;약사-제약사',ai:'예'},
+ {role:'멘토·자문약사',repo:'triage',rooms:'전체',ai:'예'},
+ {role:'약사',repo:'없음',rooms:'약사-환자;약사-의사;약사-제약사',ai:'예'},
+ {role:'의사',repo:'없음',rooms:'약사-의사',ai:'아니오'},
+ {role:'제약사',repo:'없음',rooms:'약사-제약사',ai:'아니오'},
+ {role:'환자·보호자',repo:'없음',rooms:'약사-환자',ai:'아니오'}
+];
+var ALLROOMS=['약사-환자','약사-의사','약사-제약사'];
+function sameRole(a,b){return a===b||(a==='환자·보호자'&&b==='환자')||(b==='환자·보호자'&&a==='환자')}
+function roomsOf(r){var p=PERM.find(function(x){return x.role===r});if(!p)return[];return p.rooms==='전체'?ALLROOMS.slice():p.rooms.split(';')}
+var TABS={about:'홈',visit:'방문',time:'업무 시간',log:'채팅',evidence:'근거',login:'로그인'};
+var VISIT=['prep','match','sched','letter'],VLABEL={prep:'방문 준비',match:'목록 대조',sched:'시간표',letter:'의사 전달'};
+function tabsFor(r){
+  if(!r) return ['about','evidence','login'];
+  if(r==='관리자(대표)') return ['about','prep','match','sched','letter','time','log','evidence','admin'];
+  if(/학생|멘토|약사/.test(r)) return ['about','prep','match','sched','letter','time','log','evidence'];
+  if(r==='의사') return ['about','letter','log','evidence'];
+  return ['about','log','evidence'];
+}
+
+/* CSV */
+function parseCSV(t){
+  t=String(t).replace(/^\uFEFF/,'');var rows=[],row=[],f='',q=false;
+  function end(){row.push(f);f='';if(row.some(function(x){return x.trim()!==''}))rows.push(row.map(function(x){return x.trim()}));row=[]}
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;end()}
+    else f+=c}
+  end();return rows;
+}
+function toCSV(rows){return '\uFEFF'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\r\n')+'\r\n'}
+var DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(function(d){DL=d}).catch(function(){})}catch(e){}
+function download(name,rows){if(DL){DL.save({filename:name,data:toCSV(rows)}).catch(function(){});return}var b=new Blob([toCSV(rows)],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+function readFile(inp,cb){var f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(f.size>300000){cb(null,'파일이 너무 커요(300KB까지).');return}var r=new FileReader();r.onload=function(){cb(parseCSV(r.result))};r.onerror=function(){cb(null,'파일을 읽지 못했어요.')};r.readAsText(f,'utf-8')}
+var PII=/(\d{6}-?[1-4]\d{6})|((\+82|0)1[016789][- ]?\d{3,4}[- ]?\d{4})/;
+function hasPII(rows){return rows.some(function(r){return r.some(function(v){return PII.test(v)})})}
+
+/* 상태: 메모리에만 */
+var S={role:'',no:'',roster:null,meds:[],t0:0,t1:0,log:[]};
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+
+/* 로그인 */
+var sel=$('lg-role');sel.appendChild(new Option('고르세요',''));PERM.forEach(function(p){sel.appendChild(new Option(p.role,p.role))});
+$('lg-roster').addEventListener('change',function(){readFile(this,function(rows,err){var m=$('lg-msg');if(!rows){m.textContent=err;return}var h=rows[0]||[];if(h.indexOf('번호')<0||h.indexOf('소속(역할)')<0){m.textContent='T3_회원명단.csv 머리줄(번호, 소속(역할), 관리자 승인)이 아니에요.';return}S.roster=rows;m.textContent='명단 '+(rows.length-1)+'줄을 읽었어요. 로그인하면 번호와 소속을 맞춰 볼게요.'})});
+$('lg-form').addEventListener('submit',function(e){e.preventDefault();var r=sel.value,no=$('lg-no').value.trim().replace(/[^\w가-힣.-]/g,'').slice(0,20),m=$('lg-msg');if(!r){m.textContent='소속을 골라 주세요.';sel.focus();return}
+  if(S.roster){var h=S.roster[0],iN=h.indexOf('번호'),iR=h.indexOf('소속(역할)'),iA=h.indexOf('관리자 승인');var hit=S.roster.slice(1).find(function(x){return x[iN]===no});
+    if(!hit){m.textContent='명단에 번호 "'+(no||'')+'"가 없어요.';return}
+    if(!sameRole(r,hit[iR])){m.textContent='명단의 소속은 "'+hit[iR]+'"예요. 소속을 다시 골라 주세요.';return}
+    if(iA>=0&&hit[iA]!=='예'){m.textContent='관리자 승인이 아직 "예"가 아니에요. 승인 뒤에 들어올 수 있어요.';return}}
+  S.role=r;S.no=no;m.textContent='';go('about')});
+$('guest').addEventListener('click',function(e){e.preventDefault();go('about')});
+
+/* 화면 이동 (해시) */
+function navFor(r){var a=tabsFor(r),n=['about'];if(VISIT.some(function(v){return a.indexOf(v)>=0}))n.push('visit');['time','log','evidence','login'].forEach(function(k){if(a.indexOf(k)>=0)n.push(k)});return n}
+function nav(cur){var a=tabsFor(S.role),vs=VISIT.filter(function(v){return a.indexOf(v)>=0});
+  ['topnav','botnav'].forEach(function(n){var b=$(n);b.textContent='';navFor(S.role).forEach(function(id){var x=el('a',null,TABS[id]);x.href='#'+(id==='visit'?vs[0]:id);if(id===cur||(id==='visit'&&VISIT.indexOf(cur)>=0)||(id==='about'&&cur==='admin'))x.setAttribute('aria-current','page');b.appendChild(x)})});
+  var st=$('stepper');st.classList.toggle('hidden',VISIT.indexOf(cur)<0);var ss=$('st-steps');ss.textContent='';
+  vs.forEach(function(v,i){var x=el('a','btn sm '+(v===cur?'blue':'ghost'),(i+1)+'. '+VLABEL[v]);x.href='#'+v;ss.appendChild(x)});
+  var k=vs.indexOf(cur);if(k>=0&&k<vs.length-1){var nx=el('a','btn sm','다음 →');nx.href='#'+vs[k+1];ss.appendChild(nx)}
+  $('about-admin').classList.toggle('hidden',a.indexOf('admin')<0);
+  var w=$('who');w.textContent='';if(S.role){w.appendChild(el('span',null,S.role+(S.no?' · '+S.no:'')));var o=el('button','btn ghost sm','로그아웃');o.type='button';o.onclick=function(){S.role='';S.no='';go('login')};w.appendChild(o)}}
+function go(id){if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);show(id)}
+function show(id){var ok=tabsFor(S.role);if(ok.indexOf(id)<0){id=S.role?'about':'login';history.replaceState(null,'','#'+id)}
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('hidden',s.id!=='s-'+id)});nav(id);
+  if(id==='letter')renderLetter();if(id==='prep')renderPrep();if(id==='sched')renderSched();if(id==='time')renderWork();if(id==='log')renderLog();if(id==='admin')renderAdmin();window.scrollTo(0,0)}
+window.addEventListener('hashchange',function(){show(location.hash.slice(1)||'login')});
+function caseRow(){return [$('c-no').value.trim(),$('c-method').value,$('c-order').value]}
+var CASEH=['사례 번호','방법','순서'];
+function canConfirm(){return S.role==='약사'||S.role==='멘토·자문약사'}
+
+/* 목록 대조표 */
+var DEMO=[
+ ['처방','아모디핀정 5mg','암로디핀','가상 내과의원','처방약','아침','',''],
+ ['처방','메트포민정 500mg','메트포르민','가상 내과의원','처방약','아침;저녁','',''],
+ ['처방','타이레놀8시간이알서방정','아세트아미노펜','가상 정형외과','처방약','아침;저녁','',''],
+ ['처방','로수바스타틴정 10mg','로수바스타틴','가상 내과의원','처방약','자기 전','',''],
+ ['처방','졸피뎀정 10mg','졸피뎀','가상 정신건강의학과','처방약','자기 전','',''],
+ ['집','아모디핀정 5mg','암로디핀','가상 내과의원','처방약','아침','2027-06-30','12'],
+ ['집','메트포민정 500mg','메트포르민','가상 내과의원','처방약','아침;저녁','2027-03-31','40'],
+ ['집','타이레놀정 500mg','아세트아미노펜','가상 약국','일반약','필요할 때','2026-09-30','8'],
+ ['집','타이레놀8시간이알서방정','아세트아미노펜','가상 정형외과','처방약','아침;저녁','2027-01-31','20'],
+ ['집','오메가3','오메가-3 지방산','가상 온라인몰','건강기능식품','아침','2026-05-31','30'],
+ ['집','종합비타민','종합비타민','가상 약국','건강기능식품','아침','2027-08-31','50']
+];
+var MH=['목록','약 이름','성분','처방처·구입처','종류','복용 시간','사용기한','남은 개수','메모'];
+function key(m){return (m.ing||m.name).replace(/\s+/g,'').toLowerCase()}
+function addMed(a){S.meds.push({list:a[0]==='집'?'집':'처방',name:a[1]||'',ing:a[2]||'',src:a[3]||'',kind:a[4]||'',time:a[5]||'',exp:a[6]||'',left:a[7]||'',memo:a[8]||''})}
+function nk(m){return m.name.replace(/\s+/g,'').toLowerCase()}
+function analyse(){var t=today();
+  return S.meds.map(function(m){var other=S.meds.filter(function(x){return x.list!==m.list});var res=other.some(function(x){return nk(x)===nk(m)})?'둘 다 있음':other.some(function(x){return key(x)===key(m)})?'성분만 같음':m.list==='처방'?'처방에만':'집에만';
+    return {m:m,res:res,expired:!!(m.exp&&m.exp<t),dup:S.meds.filter(function(x){return x.list===m.list&&key(x)===key(m)}).length>1}})}
+function renderMatch(){var tb=$('m-table').tBodies[0];tb.textContent='';var A=analyse(),c={'둘 다 있음':0,'성분만 같음':0,'처방에만':0,'집에만':0},ex=0;
+  A.forEach(function(x,i){c[x.res]++;if(x.expired)ex++;var tr=el('tr');var td=el('td');td.appendChild(el('span','tag '+(x.res==='둘 다 있음'?'both':x.res==='처방에만'?'rx':x.res==='집에만'?'home':''),x.res));
+    if(x.expired){td.appendChild(document.createTextNode(' '));td.appendChild(el('span','tag bad','기한 지남'))}
+    if(x.dup){td.appendChild(document.createTextNode(' '));td.appendChild(el('span','tag','같은 성분 여러 개'))}
+    tr.appendChild(td);[x.m.name+(x.m.list==='처방'?' (처방)':' (집)'),x.m.ing,x.m.src,x.m.kind,x.m.exp,x.m.left].forEach(function(v){tr.appendChild(el('td',null,v))});
+    var d=el('td');var b=el('button','btn ghost sm','빼기');b.type='button';b.setAttribute('aria-label',x.m.name+' 빼기');b.onclick=function(){S.meds.splice(i,1);renderMatch()};d.appendChild(b);tr.appendChild(d);tb.appendChild(tr)});
+  var s=$('m-sum');s.textContent='';
+  [['약',S.meds.length+'개'],['둘 다 있음',c['둘 다 있음']],['처방에만',c['처방에만']],['집에만',c['집에만']],['성분만 같음',c['성분만 같음']],['확인할 것',c['처방에만']+c['집에만']+c['성분만 같음']],['기한 지남',ex]].forEach(function(p){s.appendChild(el('span',null,p[0]+' '+p[1]))});
+  if($('p-listdate').value)s.appendChild(el('span',null,'처방 목록 받은 날 '+$('p-listdate').value));
+  if(S.t0){var ms=(S.t1||Date.now())-S.t0;s.appendChild(el('span',null,'정리 시간 '+Math.floor(ms/60000)+'분 '+Math.floor(ms%60000/1000)+'초'+(S.t1?'':' (재는 중)')))}
+  if(!S.meds.length){var tr=el('tr');var td=el('td',null,'아직 약이 없어요. "가상 예시 넣기"를 눌러 보세요.');td.colSpan=8;tr.appendChild(td);tb.appendChild(tr)}}
+$('m-form').addEventListener('submit',function(e){e.preventDefault();var n=$('m-name').value.trim();if(!n)return;var row=[$('m-list').value,n,$('m-ing').value.trim(),$('m-src').value.trim(),$('m-kind').value,$('m-time').value.trim(),$('m-exp').value,$('m-left').value];
+  if(hasPII([row])){$('m-msg').textContent='전화번호나 주민번호처럼 보이는 값은 넣을 수 없어요.';return}addMed(row);['m-name','m-ing','m-src','m-time','m-exp','m-left'].forEach(function(i){$(i).value=''});$('m-msg').textContent=n+'를 넣었어요.';L.filled=false;renderMatch()});
+$('m-demo').onclick=function(){S.meds=[];S.seeded=5;DEMO.forEach(addMed);if(!$('c-no').value)$('c-no').value='예시1';L.filled=false;$('m-msg').textContent='가상 예시 '+DEMO.length+'개를 넣었어요.';renderMatch()};
+$('m-clear').onclick=function(){S.meds=[];S.seeded=null;S.extra={};S.t0=S.t1=0;clearInterval(tick);L.filled=false;$('m-stop').disabled=true;$('m-msg').textContent='모두 지웠어요.';renderMatch()};
+var tick=null;
+$('m-start').onclick=function(){S.t0=Date.now();S.t1=0;$('m-stop').disabled=false;$('m-msg').textContent='시간을 재기 시작했어요.';clearInterval(tick);tick=setInterval(renderMatch,1000);renderMatch()};
+$('m-stop').onclick=function(){if(!S.t0)return;S.t1=Date.now();clearInterval(tick);this.disabled=true;$('m-msg').textContent='대조를 끝냈어요.';renderMatch()};
+$('m-csv-out').onclick=function(){if(!S.meds.length){$('m-msg').textContent='내려받을 약이 없어요.';return}var A=analyse(),found=A.filter(function(x){return x.res!=='둘 다 있음'}).length,sec=S.t0&&S.t1?Math.round((S.t1-S.t0)/1000):'';var rows=[MH.concat(['대조 결과','기한 지남'],CASEH,['정리 시간(초)','찾은 불일치','넣어 둔 불일치','처방 목록 받은 날'])];A.forEach(function(x){var m=x.m;rows.push([m.list,m.name,m.ing,m.src,m.kind,m.time,m.exp,m.left,m.memo,x.res,x.expired?'예':'아니오'].concat(caseRow(),[sec,found,S.seeded==null?'':S.seeded,$('p-listdate').value]))});download('T3_목록대조_'+today()+'.csv',rows);$('m-msg').textContent='CSV를 내려받았어요. 공유 창에서 마이박스나 드라이브에 올릴 수 있어요.'};
+$('m-csv-in').addEventListener('change',function(){readFile(this,function(rows,err){var m=$('m-msg');if(!rows){m.textContent=err;return}var h=rows[0]||[];if(h[0]!=='목록'||h[1]!=='약 이름'){m.textContent='머리줄이 "목록, 약 이름, 성분, …"인 T3 목록대조 CSV를 골라 주세요.';return}if(hasPII(rows.slice(1))){m.textContent='전화번호나 주민번호처럼 보이는 값이 있어 불러오지 않았어요.';return}S.meds=[];S.seeded=null;rows.slice(1,301).forEach(addMed);L.filled=false;m.textContent=(rows.length-1)+'줄을 불러왔어요.';renderMatch()})});
+
+/* 의사 전달 한 장 */
+var L={filled:false};
+function fillLetter(){var seen=[],ask=[];analyse().forEach(function(x){var n=x.m.name+(x.m.ing?'('+x.m.ing+')':'');
+    if(x.res==='성분만 같음'&&x.m.list==='집')seen.push(n+': 처방과 성분이 같은 다른 제품이 집에 있어요'+(x.m.kind?' ['+x.m.kind+']':'')+'.');else if(x.res==='집에만')seen.push(n+': 처방 목록에 없고 집에 있어요'+(x.m.kind?' ['+x.m.kind+']':'')+'.');else if(x.res==='처방에만')seen.push(n+': 처방은 있지만 집에서 찾지 못했어요.');
+    if(x.expired)seen.push(n+': 사용기한('+x.m.exp+')이 지났어요.');if(x.dup)ask.push((x.m.ing||x.m.name)+': 같은 성분의 약이 집에 두 가지 있어요(처방약·일반약 포함). 함께 드셔도 되는지 확인 부탁드립니다.')});
+  var u=function(a){return a.filter(function(v,i){return a.indexOf(v)===i})};$('l-seen').value=u(seen).join('\n');$('l-ask').value=u(ask).join('\n');if(!$('l-date').value)$('l-date').value=today();L.filled=true}
+function renderLetter(){okState();if(!L.filled&&S.meds.length)fillLetter();var v=$('l-view');v.textContent='';var okd=$('l-ok').checked;v.appendChild(el('h3',null,okd?'방문약료 약사 의견 (연구용 가상 사례)':'방문약료 약사 의견 초안 · 약사 확인 전 (연구용 가상 사례)'));
+  var t=el('table');[['받는 곳',$('l-to').value||'—'],['사례 번호',$('c-no').value||'—'],['방문일',$('l-date').value||'—'],['보낸 사람',(S.role||'—')+(S.no?' · '+S.no:'')],['답 상태',$('l-state').value]].forEach(function(r){var tr=el('tr');tr.appendChild(el('th',null,r[0]));tr.appendChild(el('td',null,r[1]));t.appendChild(tr)});v.appendChild(t);
+  [[okd?'약사가 확인한 점':'확인할 점 (초안)',$('l-seen').value],['여쭙는 점',$('l-ask').value]].forEach(function(p){v.appendChild(el('h3',null,p[0]));var ul=el('ul');(p[1]||'').split('\n').filter(function(x){return x.trim()}).forEach(function(x){ul.appendChild(el('li',null,x))});if(!ul.children.length)ul.appendChild(el('li',null,'—'));v.appendChild(ul)});
+  v.appendChild(el('p',null,okd?'이 의견은 약사가 집에 있는 약을 확인한 결과이며, 처방 변경 판단은 의사에게 있습니다.':'이 문서는 약사가 확인하기 전의 초안입니다. 약사 확인 뒤에 보내 주세요.'));
+  var miss=[];if(!$('l-to').value.trim())miss.push('받는 곳');if(!$('c-no').value.trim())miss.push('사례 번호');L.miss=miss.length;if(!$('l-seen').value.trim())miss.push('확인한 점');$('l-miss').textContent=miss.length?'빠진 항목 '+miss.length+'개: '+miss.join(', '):'빠진 항목이 없어요.'}
+['l-to','l-date','l-state','l-seen','l-ask','l-ok'].forEach(function(i){$(i).addEventListener('input',function(){if(!L.t0)L.t0=Date.now();renderLetter()});$(i).addEventListener('change',renderLetter)});
+$('c-no').addEventListener('input',function(){if(VISIT.indexOf(location.hash.slice(1))>=0){renderLetter();renderSched()}});
+['l-seen','l-ask'].forEach(function(i){$(i).addEventListener('input',function(){if($('l-ok').checked){$('l-ok').checked=false;renderLetter()}})});
+function okState(){var c=canConfirm();$('l-ok').disabled=!c;if(!c)$('l-ok').checked=false;$('l-ok-note').textContent=c?'내용을 고치면 확인 표시가 풀려요. 다시 확인하고 눌러 주세요.':'약사 확인은 약사나 자문약사 소속만 표시할 수 있어요. 지금은 초안으로 기록돼요.'}
+$('l-fill').onclick=function(){fillLetter();$('l-ok').checked=false;renderLetter()};
+$('l-rec').onclick=function(){renderLetter();var sec=L.t0?Math.round((Date.now()-L.t0)/1000):'';download('T3_의사전달_'+today()+'.csv',[CASEH.concat(['전달 작성 시간(초)','빠진 항목 수','답 상태','약사 확인']),caseRow().concat([sec,L.miss||0,$('l-state').value,$('l-ok').checked?'예':'아니오'])]);$('l-miss').textContent='의사 전달 기록을 내려받았어요(작성 '+sec+'초).'};
+$('l-print').onclick=function(){renderLetter();window.print()};
+$('l-csv').onclick=function(){renderLetter();var d=new Date();var ts=today()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var txt='[확인한 점] '+$('l-seen').value.replace(/\n/g,' / ')+' [여쭙는 점] '+$('l-ask').value.replace(/\n/g,' / ');
+  var row=[ts,'약사-의사',(S.role||'약사').replace(/\(.*\)/,''),S.no||'',txt,'아니오',$('l-ok').checked?'예':'아니오','답 상태: '+$('l-state').value];S.log.push(row);
+  download('T3_채팅기록_'+today()+'.csv',[GH,row]);$('l-miss').textContent='채팅기록 양식으로 한 줄 내려받았어요(약사 확인: '+row[6]+'). 채팅 기록 화면에도 들어갔어요.'};
+
+
+/* 방문 전 점검표 */
+var PREP=[['동의','동의서를 받았어요(가상 대상자)'],['동의','약사가 전할 내용에 보호자 동의가 필요한지 확인했어요'],['일정','방문 전날 일정을 다시 확인했어요'],['일정','약국을 비우는 시간과 대신 볼 사람을 정했어요'],['자료','처방 내역(공단 목록 등)을 모았어요'],['자료','목록 대조표를 준비했어요'],['준비물','약을 찍을 휴대폰과 충전'],['준비물','약 분류 상자와 봉투'],['준비물','버릴 약을 담을 봉투'],['준비물','큰 글씨 시간표 인쇄본'],['준비물','의사 전달 한 장 양식']];
+var P={done:{}};
+function renderPrep(){var b=$('p-list');if(!b.children.length){PREP.forEach(function(it,i){var l=el('label','chk');var c=el('input');c.type='checkbox';c.id='p-c'+i;c.onchange=function(){P.done[i]=c.checked;prepSum()};l.appendChild(c);var t=el('span');t.appendChild(el('span','tag',it[0]));t.appendChild(document.createTextNode(' '+it[1]));l.appendChild(t);b.appendChild(l)})}
+  if(!$('p-date').value)$('p-date').value=today();prepSum()}
+function missingPrep(){return PREP.length-PREP.filter(function(_,i){return P.done[i]}).length}
+function prepSum(){var r=$('p-result').value,c=/취소|연기/.test(r);$('p-reason-w').classList.toggle('hidden',!c);if(!c)$('p-reason').value='';
+  $('p-msg').textContent='빠진 준비 '+missingPrep()+'개 (준비 '+(PREP.length-missingPrep())+'/'+PREP.length+')'+(r!=='아직'?' · 결과: '+r+(c&&$('p-reason').value?' ('+$('p-reason').value+')':''):'')+(c&&!$('p-reason').value?' · 이유를 골라 주세요':'')}
+['p-result','p-reason'].forEach(function(i){$(i).addEventListener('change',prepSum)});
+$('p-listdate').addEventListener('change',function(){renderMatch()});
+$('p-demo').onclick=function(){if(!$('c-no').value)$('c-no').value='예시1';var d=new Date(Date.now()-5*864e5);$('p-listdate').value=d.toISOString().slice(0,10);PREP.forEach(function(_,i){var v=i!==1&&i!==8;P.done[i]=v;$('p-c'+i).checked=v});$('p-result').value='방문함';prepSum()};
+$('p-reset').onclick=function(){P.done={};PREP.forEach(function(_,i){$('p-c'+i).checked=false});$('p-result').value='아직';$('p-reason').value='';$('p-memo').value='';prepSum()};
+$('p-csv').onclick=function(){if(hasPII([[$('p-memo').value]])){$('p-msg').textContent='메모에 전화번호처럼 보이는 값이 있어 내려받지 않았어요.';return}var c=caseRow(),miss=missingPrep();var rows=[CASEH.concat(['방문 예정일','처방 목록 받은 날','함께 갈 사람','구분','항목','확인','빠진 준비 수','방문 결과','이유','메모'])];PREP.forEach(function(it,i){rows.push(c.concat([$('p-date').value,$('p-listdate').value,$('p-pair').value,it[0],it[1],P.done[i]?'예':'아니오',miss,$('p-result').value,$('p-reason').value,i===0?$('p-memo').value:'']))});download('T3_방문준비_'+today()+'.csv',rows);$('p-msg').textContent='CSV를 내려받았어요.'};
+
+/* 큰 글씨 시간표 */
+var SLOTS=['아침','점심','저녁','자기 전'];S.extra={};S.quiz=[];
+function slotsOf(m){return (m.time||'').split(/[;,·\/]/).map(function(t){return t.trim()}).filter(Boolean)}
+function homeOnly(){return analyse().filter(function(x){return x.m.list==='집'&&x.res!=='둘 다 있음'})}
+function schedMeds(){return analyse().filter(function(x){return x.m.list==='처방'||(x.m.list==='집'&&x.res!=='둘 다 있음'&&S.extra[nk(x.m)])}).map(function(x){return x.m})}
+function tState(){var c=canConfirm();$('t-ok').disabled=!c;if(!c)$('t-ok').checked=false;$('t-ok-note').textContent=c?'약을 넣거나 빼면 확인 표시가 풀려요.':'시간표 확인은 약사나 자문약사 소속만 표시할 수 있어요. 지금은 초안으로 인쇄돼요.'}
+function renderExtra(){var b=$('t-extra');b.textContent='';var H=homeOnly();if(!H.length)return;b.appendChild(el('h3',null,'약사가 확인할 약 (집에만 있음)'));b.appendChild(el('p','note','기한이 지났거나 끊은 약일 수 있어요. 약사가 넣기를 누른 약만 시간표와 카드에 들어가요.'));
+  H.forEach(function(x){var r=el('div','row');r.style.margin='6px 0';var on=!!S.extra[nk(x.m)];var t=el('span',null,x.m.name+(x.m.kind?' ['+x.m.kind+']':'')+(x.res==='성분만 같음'?' · 처방과 성분 같음':''));r.appendChild(t);if(x.expired)r.appendChild(el('span','tag bad','기한 지남'));
+    var bt=el('button','btn sm '+(on?'':'ghost'),on?'빼기':'넣기');bt.type='button';bt.disabled=!canConfirm();bt.onclick=function(){if(on)delete S.extra[nk(x.m)];else S.extra[nk(x.m)]=1;$('t-ok').checked=false;renderSched()};r.appendChild(bt);b.appendChild(r)})}
+function stamp(){var ok=$('t-ok').checked;return (ok?'약사 확인':'초안 · 약사 확인 전')+' · 만든 날 '+today()}
+function renderSched(){tState();renderExtra();var v=$('t-view');v.className='big '+$('t-size').value;v.textContent='';var M=schedMeds(),no=$('c-no').value.trim();
+  var st=el('div',null,stamp());st.style.cssText='font-weight:800;border:3px solid #111;padding:6px 10px;margin-bottom:10px;display:inline-block';v.appendChild(st);
+  v.appendChild(el('h3',null,'복약 시간표'+(no?' · '+no:'')));
+  if(!M.length){v.appendChild(el('p',null,'목록 대조표에 약이 없어요. "가상 예시 넣기"를 눌러 주세요.'));$('t-wallet').textContent='';return}
+  var t=el('table');var hr=el('tr');hr.appendChild(el('th',null,'언제'));hr.appendChild(el('th',null,'드실 약'));t.appendChild(hr);
+  function addRow(label,list){if(!list.length)return;var tr=el('tr');tr.appendChild(el('td','slot',label));var td=el('td');list.forEach(function(m){td.appendChild(el('div',null,'□ '+m.name))});tr.appendChild(td);t.appendChild(tr)}
+  SLOTS.forEach(function(sl){addRow(sl,M.filter(function(m){return slotsOf(m).indexOf(sl)>=0}))});
+  addRow('시간 확인',M.filter(function(m){return !slotsOf(m).some(function(x){return SLOTS.indexOf(x)>=0||x==='필요할 때'})}));
+  v.appendChild(t);var prn=M.filter(function(m){return slotsOf(m).indexOf('필요할 때')>=0});
+  if(prn.length){v.appendChild(el('h3',null,'필요할 때만 드시는 약'));prn.forEach(function(m){v.appendChild(el('div',null,'□ '+m.name))});v.appendChild(el('p',null,'위 시간표의 하루 약에는 들어가지 않아요.'))}
+  v.appendChild(el('p',null,$('t-ok').checked?'약사가 확인한 시간표예요. 궁금한 점은 약사에게 물어보세요.':'약사가 확인하기 전의 초안이에요. 이대로 드시지 말고 약사 확인을 받으세요.'));
+  var w=$('t-wallet');w.textContent='';var ws=el('div',null,stamp());ws.style.fontWeight='800';w.appendChild(ws);w.appendChild(el('b',null,'내 약 카드'+(no?' · '+no:'')+' · '+M.length+'가지'));var ul=el('div');M.forEach(function(m){ul.appendChild(el('div',null,m.name+(m.ing?' ('+m.ing+')':'')+' · '+(slotsOf(m).join('·')||'시간 확인')))});w.appendChild(ul);w.appendChild(el('div',null,'응급실·병원에 갈 때 보여 주세요.'))}
+['t-size','t-ok'].forEach(function(i){$(i).addEventListener('change',renderSched)});
+$('t-demo').onclick=function(){if(!S.meds.length){DEMO.forEach(addMed);S.seeded=5;if(!$('c-no').value)$('c-no').value='예시1';L.filled=false;renderMatch();$('t-msg').textContent='목록 대조표에 가상 예시를 넣었어요.'}else $('t-msg').textContent='이미 대조표에 약이 있어요.';renderSched()};
+$('t-print').onclick=function(){renderSched();window.print()};
+var Q={qs:[],t0:0,n:0};
+$('t-quiz').onclick=function(){var M=schedMeds();if(!M.length){$('t-msg').textContent='먼저 약을 넣어 주세요.';return}renderSched();var box=$('t-qs');box.textContent='';Q.qs=SLOTS.map(function(sl){return {q:sl+'에 드실 약은 몇 가지예요?',a:M.filter(function(m){return slotsOf(m).indexOf(sl)>=0}).length}});
+  Q.qs.forEach(function(x,i){var l=el('label','f',x.q);var inp=el('input');inp.type='number';inp.min='0';inp.inputMode='numeric';inp.id='t-a'+i;l.appendChild(inp);box.appendChild(l)});Q.t0=Date.now();Q.done=false;$('t-score').textContent='';$('t-quizbox').classList.remove('hidden')};
+$('t-check').onclick=function(){if(!Q.qs.length||Q.done)return;var ok=Q.qs.filter(function(x,i){return String($('t-a'+i).value).trim()===String(x.a)}).length;var sec=Math.round((Date.now()-Q.t0)/1000);Q.n++;Q.done=true;var size=$('t-size').selectedOptions[0].text;S.quiz.push(caseRow().concat([Q.n,ok,Q.qs.length,sec,size]));$('t-score').textContent=Q.n+'회차 · 정답 '+ok+'/'+Q.qs.length+' · '+sec+'초 · 글씨: '+size};
+$('t-qcsv').onclick=function(){download('T3_읽기확인_'+today()+'.csv',[CASEH.concat(['회차','읽기 정답','질문 수','걸린 시간(초)','글씨 크기'])].concat(S.quiz))};
+
+/* 약국 업무 시간 재기 */
+var WG={'약국':['조제','재고','상담','기록','기타'],'방문':['준비','이동','약 대조','상담','기록·의사 전달']};
+var Wt={cur:null,g:'',t0:0,int:0,rows:[]},wtick=null;
+function hm(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+function wStop(){if(!Wt.cur)return;var n=Math.max(1,parseInt($('w-n').value,10)||1);Wt.rows.push({g:Wt.g,k:Wt.cur,who:$('w-who').value,a:Wt.t0,b:Date.now(),n:n,int:Wt.int});Wt.cur=null;Wt.int=0;$('w-n').value=1;clearInterval(wtick)}
+function median(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function renderWork(){var bb=$('w-btns'),g=$('w-group').value;if(bb.dataset.g!==g){bb.textContent='';bb.dataset.g=g;WG[g].forEach(function(k,i){var b=el('button','btn ghost',(g==='방문'?(i+1)+'. ':'')+k);b.type='button';b.dataset.k=k;b.onclick=function(){if(Wt.cur===k&&Wt.g===g)return;wStop();Wt.cur=k;Wt.g=g;Wt.t0=Date.now();Wt.int=0;clearInterval(wtick);wtick=setInterval(renderWork,1000);renderWork()};bb.appendChild(b)})}
+  [].forEach.call(bb.children,function(b){b.classList.toggle('on',Wt.g===g&&b.dataset.k===Wt.cur)});
+  var s=$('w-sum');s.textContent='';var by={};Wt.rows.forEach(function(r){var key=r.g+' · '+r.k;(by[key]=by[key]||{ms:0,n:0,per:[],c:0});by[key].ms+=r.b-r.a;by[key].n+=r.n;by[key].c++;by[key].per.push((r.b-r.a)/r.n)});
+  Object.keys(by).forEach(function(k){var o=by[k];s.appendChild(el('span',null,k+' '+(o.ms/60000).toFixed(1)+'분 · '+o.n+'건 · 한 건 가운뎃값 '+(median(o.per)/60000).toFixed(1)+'분'+(o.c<5?' · 아직 비교하기 일러요':'')))});
+  $('w-msg').textContent=Wt.cur?'지금: '+Wt.g+' · '+Wt.cur+' · '+Math.floor((Date.now()-Wt.t0)/1000)+'초 · 끼어듦 '+Wt.int+'회':'멈춰 있어요. 기록 '+Wt.rows.length+'건.';
+  var tb=$('w-table').tBodies[0];tb.textContent='';Wt.rows.slice().reverse().forEach(function(r){var tr=el('tr');[r.g+' · '+r.k,r.who,hm(new Date(r.a)),((r.b-r.a)/60000).toFixed(1),r.n,r.int].forEach(function(v){tr.appendChild(el('td',null,v))});tb.appendChild(tr)})}
+$('w-group').addEventListener('change',renderWork);
+$('w-int').onclick=function(){if(!Wt.cur){$('w-msg').textContent='업무 단추를 먼저 눌러 주세요.';return}Wt.int++;renderWork()};
+$('w-stop').onclick=function(){wStop();renderWork()};
+$('w-clear').onclick=function(){wStop();Wt.rows=[];renderWork()};
+$('w-demo').onclick=function(){wStop();var t=Date.now()-3600000;[['약국','조제',14,6,1],['약국','상담',9,3,2],['약국','재고',6,1,0],['방문','준비',12,1,0],['방문','이동',15,1,0],['방문','약 대조',25,1,1],['방문','상담',18,1,0],['방문','기록·의사 전달',20,1,1]].forEach(function(p){Wt.rows.push({g:p[0],k:p[1],who:'약사',a:t,b:t+p[2]*60000,n:p[3],int:p[4]});t+=p[2]*60000});renderWork();$('w-msg').textContent='가상 예시 8건을 넣었어요.'};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Wt.cur)renderWork()});
+$('w-csv').onclick=function(){wStop();var rows=[CASEH.concat(['날짜','묶음','업무','하는 사람','시작','끝','걸린 시간(초)','건수','끼어듦'])];Wt.rows.forEach(function(r){rows.push(caseRow().concat([today(),r.g,r.k,r.who,hm(new Date(r.a)),hm(new Date(r.b)),Math.round((r.b-r.a)/1000),r.n,r.int]))});download('T3_업무시간_'+today()+'.csv',rows);renderWork()};
+
+/* 채팅 기록 */
+var GH=['시각','채팅방','보낸 사람 역할','보낸 사람 번호','글','AI 초안 사용','약사 확인','비고'];
+var GDEMO=[['2026-12-21 19:30','약사-환자','약사','예시2','어르신 약 드시는 시간을 정리해 드려요. (가상 예시)','예','예','예시 줄이에요'],['2026-12-21 19:32','약사-환자','환자','예시5','네 알겠어요. (가상 예시)','아니오','해당 없음',''],['2026-12-21 19:35','약사-의사','약사','예시2','중복 성분(아세트아미노펜) 처방 조정 여부를 여쭙습니다. (가상 예시)','예','예','']];
+function renderLog(){var tb=$('g-table').tBodies[0];tb.textContent='';var rooms=roomsOf(S.role);var shown=S.log.filter(function(r){return rooms.indexOf(r[1])>=0});
+  shown.forEach(function(r){var tr=el('tr');[r[0],r[1],r[2]+(r[3]?' · '+r[3]:''),r[4],r[5],r[6]].forEach(function(v){tr.appendChild(el('td',null,v))});tb.appendChild(tr)});
+  if(!shown.length){var tr=el('tr');var td=el('td',null,'볼 수 있는 기록이 없어요.');td.colSpan=6;tr.appendChild(td);tb.appendChild(tr)}
+  $('g-msg').textContent='내 소속('+(S.role||'—')+')이 볼 수 있는 방: '+(rooms.join(', ')||'없음')+' · '+shown.length+'줄'}
+$('g-demo').onclick=function(){S.log=GDEMO.map(function(r){return r.slice()});renderLog()};
+$('g-in').addEventListener('change',function(){readFile(this,function(rows,err){if(!rows){$('g-msg').textContent=err;return}if((rows[0]||[]).join(',')!==GH.join(',')){$('g-msg').textContent='T3_채팅기록 양식의 머리줄이 아니에요.';return}if(hasPII(rows.slice(1))){$('g-msg').textContent='전화번호나 주민번호처럼 보이는 값이 있어 불러오지 않았어요.';return}S.log=rows.slice(1,501);renderLog()})});
+$('g-out').onclick=function(){var rooms=roomsOf(S.role);download('T3_채팅기록_'+today()+'.csv',[GH].concat(S.log.filter(function(r){return rooms.indexOf(r[1])>=0})))};
+
+/* 관리 */
+var AD={roster:null,perm:null};
+function table(rows){var t=el('table');rows.forEach(function(r,i){var tr=el('tr');r.forEach(function(v){tr.appendChild(el(i?'td':'th',null,v))});t.appendChild(tr)});return t}
+function renderAdmin(){var v=$('a-view');v.textContent='';var s=$('a-sum');s.textContent='';
+  var perm=AD.perm||[['소속(역할)','GitHub 저장소 권한','볼 수 있는 채팅방','AI 초안 쓰기']].concat(PERM.map(function(p){return[p.role,p.repo,p.rooms,p.ai]}));
+  v.appendChild(el('h3',null,AD.perm?'권한기준 (불러온 파일)':'권한기준 (앱 기본값)'));v.appendChild(table(perm));
+  if(AD.roster){var h=AD.roster[0],iA=h.indexOf('관리자 승인'),iR=h.indexOf('소속(역할)');var body=AD.roster.slice(1);s.appendChild(el('span',null,'명단 '+body.length+'명'));s.appendChild(el('span',null,'승인 예 '+body.filter(function(r){return r[iA]==='예'}).length));
+    var unk=body.filter(function(r){return !PERM.some(function(p){return sameRole(p.role,r[iR])})}).length;if(unk)s.appendChild(el('span',null,'권한기준에 없는 소속 '+unk));
+    v.appendChild(el('h3',null,'회원명단 (이 화면에서만)'));v.appendChild(table(AD.roster))}}
+$('a-roster').addEventListener('change',function(){readFile(this,function(rows,err){if(!rows){$('a-sum').textContent=err;return}AD.roster=rows;renderAdmin()})});
+$('a-perm').addEventListener('change',function(){readFile(this,function(rows,err){if(!rows){$('a-sum').textContent=err;return}AD.perm=rows;renderAdmin()})});
+
+renderMatch();show((location.hash||'#login').slice(1));
+})();
+</script>
+</body>
+</html>

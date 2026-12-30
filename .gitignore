@@ -1,0 +1,8 @@
+.env
+.env.*
+*.key
+node_modules/
+.DS_Store
+# 실제 환자·약국 데이터는 저장소에 올리지 않아요
+data/real/
+*.xlsx

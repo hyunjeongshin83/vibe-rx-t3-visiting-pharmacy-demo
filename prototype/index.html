@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방문약료 복약 점검 도우미 v0 (연구용)</title>
+<style>
+:root{--bg:#0b0f17;--bg2:#121826;--line:#232b3b;--ink:#eef3f7;--mute:#9aa6b8;--mint:#19d3b0;--warn:#ffb86b;--bad:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0}
+h2{font-size:20px;margin:28px 0 8px}
+.notice{background:#2a1d0e;border:1px solid #5b3b14;border-radius:12px;padding:12px 14px;color:var(--warn);font-size:15px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+label{font-size:14px;color:var(--mute);display:block}
+input,select{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0a0d14;color:var(--ink)}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.times label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:15px}
+.times input{width:auto;min-height:auto}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+button.main{background:var(--mint);color:#04211b;font-weight:700;border:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;font-size:15px}
+th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.flag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;margin:2px 4px 2px 0}
+.f-warn{background:#3a2a10;color:var(--warn)}.f-ok{background:#0f3b33;color:var(--mint)}
+ul{padding-left:20px}
+.mute{color:var(--mute);font-size:14px}
+@media print{body{background:#fff;color:#000}.box{border-color:#999;background:#fff}.no-print{display:none}th,td{border-color:#999}.flag{border:1px solid #999;color:#000;background:#fff}}
+</style></head><body><main>
+<h1>방문약료 복약 점검 도우미 <span class="mute">v0 · 연구용 시제품</span></h1>
+<p class="no-print"><a href="chat.html" style="color:var(--mint)">약사·환자·의사·제약사 연결 채팅 열기 →</a></p>
+<p class="notice">약사의 판단을 돕는 연구용 도구예요. 진단·처방·용량 판단을 하지 않아요. <b>실제 환자 정보는 넣지 마세요.</b> 입력한 내용은 저장되지 않고, 창을 닫으면 사라져요.</p>
+
+<section class="box no-print" aria-labelledby="h-in">
+<h2 id="h-in" style="margin-top:0">약 넣기</h2>
+<div class="row">
+ <div><label for="nm">약 이름</label><input id="nm" placeholder="예: 암로디핀정 5mg"></div>
+ <div><label for="ing">성분명</label><input id="ing" placeholder="예: 암로디핀"></div>
+ <div><label for="src">처방처·구입처</label><input id="src" placeholder="예: 내과의원"></div>
+</div>
+<div class="times" role="group" aria-label="복용 시간">
+ <label><input type="checkbox" value="아침">아침</label><label><input type="checkbox" value="점심">점심</label><label><input type="checkbox" value="저녁">저녁</label><label><input type="checkbox" value="자기 전">자기 전</label><label><input type="checkbox" value="필요할 때">필요할 때</label>
+</div>
+<div class="btns"><button class="main" id="add" type="button">약 추가</button><button id="sample" type="button">가상 예시 넣기</button><button id="clear" type="button">모두 지우기</button></div>
+<p class="mute" id="msg" role="status"></p>
+</section>
+
+<section aria-labelledby="h-list"><h2 id="h-list">약 목록</h2><div class="scroll"><table><thead><tr><th>#</th><th>약 이름</th><th>성분</th><th>처방처</th><th>복용 시간</th><th class="no-print"></th></tr></thead><tbody id="list"></tbody></table></div></section>
+
+<section aria-labelledby="h-chk"><h2 id="h-chk">점검 결과</h2><div class="box" id="check"></div>
+<p class="mute">5개 이상을 다제약물로 보는 기준은 연구에서 흔히 쓰는 기준 중 하나예요. 중복 표시는 성분명 글자가 같은지만 봐요. 상호작용·용량은 보지 않아요.</p></section>
+
+<section aria-labelledby="h-tt"><h2 id="h-tt">복약 시간표</h2><div class="scroll"><table><thead><tr><th>시간</th><th>먹는 약</th></tr></thead><tbody id="tt"></tbody></table></div></section>
+
+<section aria-labelledby="h-q"><h2 id="h-q">방문 때 약사가 확인할 것</h2><div class="box"><ul>
+<li>약을 실제로 처방대로 드시고 있나요? 빠뜨리는 시간이 있나요?</li>
+<li>남은 약이 많은 약, 다 떨어진 약이 있나요?</li>
+<li>목록에 없는 일반의약품·건강기능식품·한약을 드시나요?</li>
+<li>새로 생긴 불편한 증상(어지러움, 속쓰림, 졸림 등)이 있나요?</li>
+<li>약을 보관하는 곳(습기·햇빛·어린이 손)은 괜찮나요?</li>
+<li>중복·다제약물로 표시된 약은 처방 의사와 상의가 필요한가요? (약사 판단)</li>
+</ul></div>
+<div class="btns no-print"><button type="button" onclick="print()">인쇄하기</button></div></section>
+</main>
+<script>
+(function(){
+var meds=[];
+var TIMES=['아침','점심','저녁','자기 전','필요할 때'];
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return String(s).replace(/\s+/g,'').toLowerCase()}
+function render(){
+ $('list').innerHTML=meds.length?meds.map(function(m,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(m.name)+'</td><td>'+esc(m.ing||'-')+'</td><td>'+esc(m.src||'-')+'</td><td>'+esc(m.times.join(', ')||'-')+'</td><td class="no-print"><button type="button" data-del="'+i+'" aria-label="'+esc(m.name)+' 지우기">지우기</button></td></tr>'}).join(''):'<tr><td colspan="6" class="mute">아직 넣은 약이 없어요.</td></tr>';
+ var n=meds.length, out=[];
+ out.push(n>=5?'<span class="flag f-warn">다제약물: '+n+'개</span>':'<span class="flag f-ok">약 '+n+'개</span>');
+ var by={};meds.forEach(function(m){if(!m.ing)return;var k=norm(m.ing);(by[k]=by[k]||[]).push(m)});
+ var dups=Object.keys(by).filter(function(k){return by[k].length>1});
+ if(dups.length){dups.forEach(function(k){var g=by[k];out.push('<p><span class="flag f-warn">같은 성분 '+g.length+'번</span> '+esc(g[0].ing)+': '+g.map(function(m){return esc(m.name)+' ('+esc(m.src||'처방처 모름')+')'}).join(', ')+'</p>')})}
+ else if(n) out.push('<p class="mute">같은 성분이 겹친 약은 없어요.</p>');
+ var srcs={};meds.forEach(function(m){if(m.src)srcs[m.src]=1});var ns=Object.keys(srcs).length;
+ if(ns>=2) out.push('<p><span class="flag f-warn">처방·구입처 '+ns+'곳</span> 여러 곳에서 받은 약이에요. 처방 의사끼리 서로 알고 있는지 확인이 필요할 수 있어요.</p>');
+ $('check').innerHTML=out.join('');
+ $('tt').innerHTML=TIMES.map(function(t){var l=meds.filter(function(m){return m.times.indexOf(t)>=0});return '<tr><th>'+t+'</th><td>'+(l.length?l.map(function(m){return esc(m.name)}).join('<br>'):'<span class="mute">없음</span>')+'</td></tr>'}).join('');
+}
+$('add').onclick=function(){
+ var name=$('nm').value.trim();if(!name){$('msg').textContent='약 이름을 넣어 주세요.';$('nm').focus();return}
+ var times=[].slice.call(document.querySelectorAll('.times input:checked')).map(function(c){return c.value});
+ meds.push({name:name,ing:$('ing').value.trim(),src:$('src').value.trim(),times:times});
+ $('nm').value='';$('ing').value='';document.querySelectorAll('.times input').forEach(function(c){c.checked=false});
+ $('msg').textContent=name+'을(를) 넣었어요.';render();$('nm').focus();
+};
+$('list').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;var m=meds.splice(+b.dataset.del,1)[0];$('msg').textContent=m.name+'을(를) 지웠어요.';render()};
+$('clear').onclick=function(){meds=[];$('msg').textContent='모두 지웠어요.';render()};
+$('sample').onclick=function(){
+ meds=[
+  {name:'암로디핀정 5mg',ing:'암로디핀',src:'가상 내과의원',times:['아침']},
+  {name:'메트포르민정 500mg',ing:'메트포르민',src:'가상 내과의원',times:['아침','저녁']},
+  {name:'아토르바스타틴정 10mg',ing:'아토르바스타틴',src:'가상 내과의원',times:['저녁']},
+  {name:'아세트아미노펜서방정 650mg',ing:'아세트아미노펜',src:'가상 정형외과',times:['아침','점심','저녁']},
+  {name:'판토프라졸정 20mg',ing:'판토프라졸',src:'가상 정형외과',times:['아침']},
+  {name:'종합감기약(일반의약품)',ing:'아세트아미노펜',src:'약국 구입',times:['필요할 때']}
+ ];
+ $('msg').textContent='가상의 어르신 사례를 넣었어요. 실제 사람이 아니에요.';render();
+};
+render();
+})();
+</script>
+</body></html>

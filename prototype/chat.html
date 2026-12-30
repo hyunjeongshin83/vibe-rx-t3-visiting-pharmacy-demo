@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방문약료 연결 채팅 v0 (연구용)</title>
+<style>
+:root{--bg:#0b0f17;--bg2:#121826;--line:#232b3b;--ink:#eef3f7;--mute:#9aa6b8;--mint:#19d3b0;--warn:#ffb86b;--blue:#9fd2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:24px;margin:6px 0}
+a{color:var(--mint)}
+.notice{background:#2a1d0e;border:1px solid #5b3b14;border-radius:12px;padding:10px 14px;color:var(--warn);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+button.main{background:var(--mint);color:#04211b;font-weight:700;border:0}
+button[aria-selected="true"]{background:#0f3b33;color:var(--mint);border-color:var(--mint);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:8px;overflow-x:auto}
+.tabs button{flex:none}
+.room{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.log{min-height:220px;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.msg{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.msg .who{display:block;font-size:13px;color:var(--mute)}
+.me{align-self:flex-end;background:#0f3b33}
+.them{align-self:flex-start;background:#1b2436}
+.sys{align-self:center;color:var(--mute);font-size:14px;text-align:center}
+textarea,input{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a0d14;color:var(--ink);font-family:inherit}
+textarea{min-height:96px;resize:vertical}
+label{font-size:14px;color:var(--mute)}
+.drafttag{display:none;color:var(--warn);font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{font-size:15px}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.mute{color:var(--mute);font-size:14px}
+</style></head><body><main>
+<h1>방문약료 연결 채팅 <span class="mute">v0 · 연구용 시제품</span></h1>
+<p class="notice">약사의 판단을 돕는 연구용 도구예요. AI는 글을 다듬고 초안을 쓸 뿐, 진단·처방·용량을 정하지 않아요. AI 초안은 약사가 읽고 고친 뒤에만 보내요. <b>실제 환자 정보는 넣지 마세요.</b> 대화는 저장되지 않고 창을 닫으면 사라져요.</p>
+
+<div class="bar">
+ <span class="mute">AI:</span><span id="mode" class="mute">체험 모드(키 없음)</span>
+ <button type="button" id="keyBtn">내 Claude 키 넣기</button>
+ <a href="index.html">약 점검 화면으로</a>
+</div>
+
+<div class="tabs" role="tablist" aria-label="대화방">
+ <button type="button" role="tab" data-room="patient" aria-selected="true">약사 ↔ 환자</button>
+ <button type="button" role="tab" data-room="doctor" aria-selected="false">약사 ↔ 의사</button>
+ <button type="button" role="tab" data-room="pharma" aria-selected="false">약사 ↔ 제약사</button>
+</div>
+
+<section class="room" aria-live="polite">
+ <div class="bar" style="margin-top:0"><span class="mute">지금 쓰는 사람:</span>
+  <button type="button" id="asPharm" aria-pressed="true">약사</button>
+  <button type="button" id="asOther" aria-pressed="false">상대</button>
+  <span class="mute" id="roleHint"></span>
+ </div>
+ <div class="log" id="log"></div>
+ <div class="chips" id="chips"></div>
+ <label for="box" id="boxLabel">보낼 글</label>
+ <textarea id="box" placeholder="여기에 쓰거나, 위 단추로 AI 초안을 받아요."></textarea>
+ <p class="drafttag" id="draftTag">AI 초안이에요. 읽고 고친 뒤 보내요.</p>
+ <div class="bar">
+  <button type="button" class="main" id="send">보내기</button>
+  <button type="button" id="polish">AI로 다듬기</button>
+  <button type="button" id="summ">대화 요약</button>
+ </div>
+ <p class="mute" id="status" role="status"></p>
+</section>
+
+<details>
+ <summary>AI가 참고할 사례 정보 (가상)</summary>
+ <label for="ctx">방문 사례 요약 — 이름·연락처·주소 없이 가상으로만 적어요</label>
+ <textarea id="ctx">가상 어르신 A(80대). 복용 약 6개: 암로디핀 5mg 아침, 메트포르민 500mg 아침·저녁, 아토르바스타틴 10mg 저녁(이상 내과), 아세트아미노펜서방정 650mg 아침·점심·저녁, 판토프라졸 20mg 아침(이상 정형외과), 종합감기약(아세트아미노펜 포함, 약국 구입, 필요할 때). 방문 때 남은 약이 많은 약이 있고, 감기약을 자주 드신다고 함.</textarea>
+</details>
+<p class="mute">이 시제품은 한 화면에서 약사와 상대 역할을 번갈아 쓰는 연습용이에요. 실제로 여러 사람이 주고받으려면 서버와 로그인, 그리고 지도교수님의 IRB 판단이 먼저 필요해요.</p>
+</main>
+<script>
+(function(){
+var MODEL='claude-opus-5-5', KEY='t3-chat-key';
+var ROOMS={
+ patient:{name:'환자',other:'환자(가상)',tone:'어르신 환자와 보호자에게 보내는 글이에요. 아주 쉬운 말, 짧은 문장, 존댓말로 쓰고 전문용어는 풀어 써요. 3~6문장.',
+  chips:[['복약 시간표 안내','사례 정보를 보고 아침·점심·저녁·자기 전에 드실 약을 쉬운 말로 안내하는 글을 써 줘.'],['남은 약 확인 질문','남은 약과 실제로 드시는지 부드럽게 여쭙는 질문 3가지를 써 줘.'],['감기약 중복 주의','감기약과 진통제에 같은 성분이 들어 있을 수 있으니, 드시기 전에 약사와 먼저 상의해 달라는 안내를 써 줘. 겁주지 않게.']]},
+ doctor:{name:'의사',other:'의사(가상)',tone:'처방 의사에게 보내는 약사의 문의예요. 정중하고 간결한 업무 문체로, 상황-확인한 사실-문의 사항 순서로 써요. 약사가 확인한 사실만 쓰고 처방 결정은 의사께 맡기는 표현을 써요.',
+  chips:[['중복 성분 문의','사례 정보에서 같은 성분(아세트아미노펜)이 여러 곳에서 나온 점을 알리고 조정이 필요한지 여쭙는 문의를 써 줘.'],['복약 상황 공유','방문해서 확인한 복약 상황(남은 약이 많은 약 등)을 처방 의사께 공유하는 글을 써 줘.'],['방문 결과 요약','이번 방문약료 결과를 의사께 드릴 5줄 요약으로 써 줘.']]},
+ pharma:{name:'제약사',other:'제약사 담당자(가상)',tone:'제약사 고객·학술 담당자에게 보내는 약사의 공식 문의예요. 정중하게, 제품명·문의 항목을 분명히 쓰고, 환자를 알아볼 수 있는 정보는 넣지 않아요. 이상사례는 공식 보고 창구(한국의약품안전관리원 등)로도 보고해야 한다는 점을 한 줄 넣어요.',
+  chips:[['제품 정보 문의','서방정을 쪼개거나 가루로 드려도 되는지 제조사 공식 정보를 요청하는 문의를 써 줘.'],['이상사례 문의 초안','복용 중 나타난 의심 증상에 대해 제품 정보와 보고 절차를 묻는 글 초안을 써 줘. 증상은 [증상]으로 비워 둬.'],['공급 문의','품절·공급 일정을 묻는 짧은 문의를 써 줘.']]}
+};
+var DEMO={
+ '복약 시간표 안내':'어르신, 약 드시는 시간을 정리해 드려요.\n아침: 혈압약, 당뇨약, 진통제, 위장약\n점심: 진통제\n저녁: 당뇨약, 콜레스테롤약, 진통제\n감기약은 드시기 전에 약사에게 먼저 물어봐 주세요.',
+ '남은 약 확인 질문':'1. 요즘 약은 하루에 몇 번 챙겨 드시나요?\n2. 많이 남아 있는 약이 있으면 보여 주시겠어요?\n3. 병원 약 말고 따로 사서 드시는 약이나 영양제가 있으세요?',
+ '감기약 중복 주의':'어르신, 지금 드시는 진통제와 감기약에 같은 성분이 들어 있을 수 있어요. 감기약을 드시기 전에 저에게 먼저 한 번 여쭤봐 주세요. 그러면 더 안전하게 드실 수 있어요.',
+ '중복 성분 문의':'원장님, 안녕하세요. 방문약료 중인 약사입니다.\n[상황] 환자분이 정형외과 처방 아세트아미노펜서방정 650mg(1일 3회)과 약국 구입 종합감기약(아세트아미노펜 포함)을 함께 드시고 있습니다.\n[확인] 감기약을 자주 드신다고 하셨습니다.\n[문의] 하루 총량 관리를 위해 처방 조정이나 복용 안내가 필요할지 의견 주시면 감사하겠습니다.',
+ '복약 상황 공유':'원장님, 방문약료 결과를 공유드립니다. 남은 약이 많은 약이 있어 실제 복용이 처방과 다를 수 있습니다. 자세한 확인 내용을 정리해 드릴 수 있습니다.',
+ '방문 결과 요약':'1. 복용 약 6개(2개 기관 처방, 1개 약국 구입)\n2. 같은 성분 중복 의심 1건(아세트아미노펜)\n3. 남은 약이 많은 약 있음\n4. 복약 시간표 안내함\n5. 처방 조정 필요 여부는 원장님 판단 부탁드립니다.',
+ '제품 정보 문의':'안녕하세요. 지역약국 약사입니다. 아세트아미노펜서방정 650mg을 삼키기 어려운 어르신께 쪼개거나 가루로 드려도 되는지 귀사의 공식 제품 정보를 받을 수 있을지 문의드립니다.',
+ '이상사례 문의 초안':'안녕하세요. 지역약국 약사입니다. 귀사 제품 복용 중 [증상]이 나타난 사례가 있어 관련 제품 정보와 귀사 보고 절차를 여쭙습니다. 같은 내용은 한국의약품안전관리원 공식 창구로도 보고할 예정입니다.',
+ '공급 문의':'안녕하세요. 지역약국 약사입니다. [제품명]의 현재 공급 상황과 다음 입고 예정일을 알려 주실 수 있을지 문의드립니다.'
+};
+var logs={patient:[],doctor:[],pharma:[]}, room='patient', asPharm=true;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function key(){try{return sessionStorage.getItem(KEY)||''}catch(e){return ''}}
+function showMode(){$('mode').textContent=key()?'내 Claude 키 사용 중(이 탭에만)':'체험 모드(키 없음)';$('keyBtn').textContent=key()?'키 지우기':'내 Claude 키 넣기'}
+function draw(){
+ var R=ROOMS[room];var L=logs[room];
+ $('log').innerHTML=L.length?L.map(function(m){return m.sys?'<div class="msg sys">'+esc(m.text)+'</div>':'<div class="msg '+(m.pharm?'me':'them')+'"><span class="who">'+(m.pharm?'약사':esc(R.other))+'</span>'+esc(m.text)+'</div>'}).join(''):'<div class="msg sys">약사와 '+R.name+' 사이 대화를 연습해요. 아래 단추로 AI 초안을 받아 보세요.</div>';
+ $('log').scrollTop=1e6;
+ $('chips').innerHTML=asPharm?R.chips.map(function(c,i){return '<button type="button" data-chip="'+i+'">AI 초안: '+esc(c[0])+'</button>'}).join(''):'';
+ $('roleHint').textContent=asPharm?'':'('+R.other+' 역할로 답을 써 봐요)';
+ $('asPharm').setAttribute('aria-pressed',asPharm);$('asOther').setAttribute('aria-pressed',!asPharm);
+ $('asOther').textContent=R.other.replace('(가상)','');
+ $('polish').disabled=!asPharm;
+ $('boxLabel').textContent=(asPharm?'약사':R.other)+'가 보낼 글';
+}
+function setDraft(t){$('box').value=t;$('draftTag').style.display='block';$('box').focus()}
+function sys(){
+ var R=ROOMS[room];
+ return '너는 지역약국 방문약료 약사를 돕는 글쓰기 도우미야. '+R.tone+
+ '\n지켜야 할 것: 진단하거나 처방·용량을 새로 정하지 않아. 확실하지 않은 사실은 [확인 필요]로 표시해. 실제 이름·연락처·주소·주민번호를 만들거나 묻지 않아. 결과는 보낼 글 본문만 한국어로 써. 설명이나 머리말은 붙이지 마.'+
+ '\n\n# 방문 사례(가상)\n'+$('ctx').value.slice(0,3000);
+}
+async function ai(task,demoKey){
+ var k=key();
+ if(!k){setDraft(DEMO[demoKey]||'(체험 모드) 키를 넣으면 이 요청에 맞는 초안을 Claude가 써요: '+task);$('status').textContent='체험 모드 초안이에요. 실제 AI 초안은 내 Claude 키를 넣으면 받아요.';return}
+ $('status').textContent='Claude가 초안을 쓰는 중이에요...';
+ var hist=logs[room].filter(function(m){return !m.sys}).slice(-10).map(function(m){return (m.pharm?'약사: ':'상대: ')+m.text}).join('\n');
+ try{
+  var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+   headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
+   body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},fallbacks:'default',system:sys(),messages:[{role:'user',content:(hist?'# 지금까지 대화\n'+hist+'\n\n':'')+'# 요청\n'+task}]})});
+  var j=await res.json().catch(function(){return{}});
+  if(!res.ok)throw new Error((j.error&&j.error.message)||('HTTP '+res.status));
+  if(j.stop_reason==='refusal')throw new Error('Claude가 이 요청에는 답하지 않았어요.');
+  var t=(j.content||[]).filter(function(b){return b.type==='text'}).map(function(b){return b.text}).join('\n').trim();
+  setDraft(t);$('status').textContent='AI 초안을 넣었어요. 읽고 고친 뒤 보내요.';
+ }catch(e){$('status').textContent='AI 오류: '+e.message;if(/auth|key|401/i.test(e.message)){try{sessionStorage.removeItem(KEY)}catch(x){}showMode()}}
+}
+document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('[data-room]');if(!b)return;room=b.dataset.room;document.querySelectorAll('[data-room]').forEach(function(x){x.setAttribute('aria-selected',x===b)});$('box').value='';$('draftTag').style.display='none';$('status').textContent='';draw()};
+$('asPharm').onclick=function(){asPharm=true;draw()};
+$('asOther').onclick=function(){asPharm=false;draw()};
+$('chips').onclick=function(e){var b=e.target.closest('[data-chip]');if(!b)return;var c=ROOMS[room].chips[+b.dataset.chip];ai(c[1],c[0])};
+$('polish').onclick=function(){var t=$('box').value.trim();if(!t){$('status').textContent='다듬을 글을 먼저 써 주세요.';return}ai('아래 글을 이 상대에게 맞게 다듬어 줘. 사실은 바꾸지 마.\n\n'+t,'')};
+$('summ').onclick=function(){if(!logs[room].some(function(m){return !m.sys})){$('status').textContent='아직 요약할 대화가 없어요.';return}
+ if(!key()){var n=logs[room].filter(function(m){return !m.sys}).length;logs[room].push({sys:1,text:'(체험 모드 요약) 지금까지 '+n+'개 글을 주고받았어요. 키를 넣으면 Claude가 내용을 요약해요.'});draw();return}
+ ai('지금까지 대화를 약사 기록용으로 3~5줄 요약해 줘. 다음에 할 일도 한 줄 넣어 줘.','')};
+$('send').onclick=function(){var t=$('box').value.trim();if(!t){$('status').textContent='보낼 글을 써 주세요.';return}logs[room].push({pharm:asPharm,text:t});$('box').value='';$('draftTag').style.display='none';$('status').textContent='보냈어요(이 화면 안에서만).';draw()};
+$('box').oninput=function(){};
+$('keyBtn').onclick=function(){
+ if(key()){try{sessionStorage.removeItem(KEY)}catch(e){}showMode();$('status').textContent='키를 지웠어요.';return}
+ var v=prompt('내 Claude API 키(sk-ant-로 시작)를 넣어요. 이 탭에만 잠깐 저장되고, 탭을 닫으면 지워져요. Anthropic 말고는 어디에도 보내지 않아요.');
+ if(v&&/^sk-ant-/.test(v.trim())){try{sessionStorage.setItem(KEY,v.trim())}catch(e){}showMode();$('status').textContent='키를 넣었어요.'}else if(v){$('status').textContent='sk-ant-로 시작하는 키가 아니에요.'}
+};
+showMode();draw();
+})();
+</script>
+</body></html>
