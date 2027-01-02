@@ -363,7 +363,7 @@ var VISIT=['prep','match','sched','letter'],VLABEL={prep:'방문 준비',match:'
 function tabsFor(r){
   if(!r) return ['about','evidence','login'];
   if(r==='관리자(대표)') return ['about','prep','match','sched','letter','time','log','evidence','admin'];
-  if(/학생|멘토|약사/.test(r)) return ['about','prep','match','sched','letter','time','log','evidence'];
+  if(['학생(트랙장)','학생(팀원)','멘토·자문약사','약사'].indexOf(r)>=0) return ['about','prep','match','sched','letter','time','log','evidence'];
   if(r==='의사') return ['about','letter','log','evidence'];
   return ['about','log','evidence'];
 }
