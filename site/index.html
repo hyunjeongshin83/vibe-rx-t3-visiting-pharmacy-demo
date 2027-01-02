@@ -408,7 +408,7 @@ function nav(cur){var a=tabsFor(S.role),vs=VISIT.filter(function(v){return a.ind
   var st=$('stepper');st.classList.toggle('hidden',VISIT.indexOf(cur)<0);var ss=$('st-steps');ss.textContent='';
   vs.forEach(function(v,i){var x=el('a','btn sm '+(v===cur?'blue':'ghost'),(i+1)+'. '+VLABEL[v]);x.href='#'+v;ss.appendChild(x)});
   var k=vs.indexOf(cur);if(k>=0&&k<vs.length-1){var nx=el('a','btn sm','다음 →');nx.href='#'+vs[k+1];ss.appendChild(nx)}
-  $('about-admin').classList.toggle('hidden',a.indexOf('admin')<0);
+  document.querySelectorAll('#s-about .grid .card').forEach(function(c){var l=c.querySelector('a[href^="#"]');if(l)c.classList.toggle('hidden',a.indexOf(l.getAttribute('href').slice(1))<0)});
   var w=$('who');w.textContent='';if(S.role){w.appendChild(el('span',null,S.role+(S.no?' · '+S.no:'')));var o=el('button','btn ghost sm','로그아웃');o.type='button';o.onclick=function(){S.role='';S.no='';go('login')};w.appendChild(o)}}
 function go(id){if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);show(id)}
 function show(id){var ok=tabsFor(S.role);if(ok.indexOf(id)<0){id=S.role?'about':'login';history.replaceState(null,'','#'+id)}
